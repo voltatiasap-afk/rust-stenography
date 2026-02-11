@@ -13,6 +13,18 @@ fn main() {
             };
             let mut img = Image::new(256, 256);
 
+            for (x, y) in img.coordinates() {
+                img.set_pixel(
+                    x,
+                    y,
+                    Pixel {
+                        r: safe_random_color(),
+                        g: safe_random_color(),
+                        b: safe_random_color(),
+                    },
+                );
+            }
+
             let _ = encode(&mut img, message.as_bytes());
             img.save(&path).expect("couldnt save image");
         }
@@ -45,8 +57,8 @@ fn encode(img: &mut Image, bytes: &[u8]) {
                 x,
                 y,
                 Pixel {
-                    r: 128,
-                    g: 128,
+                    r: safe_random_color(),
+                    g: safe_random_color(),
                     b: 129,
                 },
             );
@@ -55,8 +67,8 @@ fn encode(img: &mut Image, bytes: &[u8]) {
                 x,
                 y,
                 Pixel {
-                    r: 128,
-                    g: 128,
+                    g: safe_random_color(),
+                    r: safe_random_color(),
                     b: 127,
                 },
             );
@@ -97,4 +109,13 @@ fn decode(img: &mut Image) -> String {
     let message = String::from_utf8(bytes.clone()).expect("error decoding");
 
     return message;
+}
+
+fn safe_random_color() -> u8 {
+    loop {
+        let color: u8 = rand::random();
+        if color != 127 && color != 129 {
+            return color;
+        }
+    }
 }
