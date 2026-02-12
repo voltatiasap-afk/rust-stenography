@@ -1,0 +1,37 @@
+name: Build Rust Windows
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: x86_64-pc-windows-msvc
+        
+    - name: Build release binary
+      run: cargo build --release --target x86_64-pc-windows-msvc
+      
+    - name: Rename binary (optional)
+      shell: pwsh
+      run: |
+        $binary = "target/x86_64-pc-windows-msvc/release/${{ github.event.repository.name }}.exe"
+        if (Test-Path $binary) {
+          Copy-Item $binary "target/x86_64-pc-windows-msvc/release/${{ github.event.repository.name }}-windows-x64.exe"
+        }
+      
+    - name: Upload Windows artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: rust-windows-x64
+        path: |
+          target/x86_64-pc-windows-msvc/release/*.exe
+        retention-days: 90
